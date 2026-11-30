@@ -7,13 +7,13 @@ Tasks:
 2. PayShield - Transaction Risk Assessment
 3. ShopSphere - Customer Segmentation
 
-Run from project root:
+Run from project root (or any working directory):
 
-python src/predict.py --task gridvolt --input gridvolt_substation_load.csv --output outputs/gridvolt_predictions.csv
+python src/predict.py --task gridvolt --input datasets/gridvolt_substation_load.csv --output datasets/outputs/gridvolt_predictions.csv
 
-python src/predict.py --task payshield --input payshield_transaction_risk.csv --output outputs/payshield_predictions.csv
+python src/predict.py --task payshield --input datasets/payshield_transaction_risk.csv --output datasets/outputs/payshield_predictions.csv
 
-python src/predict.py --task shopsphere --input shopsphere_shopper_profiles.csv --output outputs/shopsphere_predictions.csv
+python src/predict.py --task shopsphere --input datasets/shopsphere_shopper_profiles.csv --output datasets/outputs/shopsphere_predictions.csv
 """
 
 import argparse
@@ -30,10 +30,31 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODELS_DIR = PROJECT_ROOT / "models"
+DATASETS_DIR = PROJECT_ROOT / "datasets"
+OUTPUTS_DIR = DATASETS_DIR / "outputs"
 
 GRIDVOLT_MODEL = MODELS_DIR / "GridVolt_Load_Forecasting_Model.pkl"
 PAYSHIELD_MODEL = MODELS_DIR / "PayShield_Transaction_Risk_Model.pkl"
 SHOPSPHERE_MODEL = MODELS_DIR / "ShopSphere_Customer_Segmentation_Model.pkl"
+
+GRIDVOLT_DATASET = DATASETS_DIR / "gridvolt_substation_load.csv"
+PAYSHIELD_DATASET = DATASETS_DIR / "payshield_transaction_risk.csv"
+SHOPSPHERE_DATASET = DATASETS_DIR / "shopsphere_shopper_profiles.csv"
+
+TASK_DEFAULTS = {
+    "gridvolt": {
+        "input": GRIDVOLT_DATASET,
+        "output": OUTPUTS_DIR / "gridvolt_predictions.csv"
+    },
+    "payshield": {
+        "input": PAYSHIELD_DATASET,
+        "output": OUTPUTS_DIR / "payshield_predictions.csv"
+    },
+    "shopsphere": {
+        "input": SHOPSPHERE_DATASET,
+        "output": OUTPUTS_DIR / "shopsphere_predictions.csv"
+    }
+}
 
 
 # --------------------------------------------------
@@ -477,32 +498,45 @@ def main():
 
     parser.add_argument(
         "--input",
-        required=True
+        default=None,
+        help="Path to input CSV dataset (defaults to datasets/<task_dataset>.csv)"
     )
 
     parser.add_argument(
         "--output",
-        required=True
+        default=None,
+        help="Path to output CSV file (defaults to datasets/outputs/<task>_predictions.csv)"
     )
 
     args = parser.parse_args()
 
-    input_path = Path(args.input)
+    defaults = TASK_DEFAULTS[args.task]
 
-    if not input_path.is_absolute():
+    if args.input is None:
+        input_path = defaults["input"]
+    else:
+        raw_input = Path(args.input)
+        if raw_input.is_absolute():
+            input_path = raw_input
+        elif (PROJECT_ROOT / raw_input).exists():
+            input_path = PROJECT_ROOT / raw_input
+        elif (Path.cwd() / raw_input).exists():
+            input_path = (Path.cwd() / raw_input).resolve()
+        else:
+            input_path = PROJECT_ROOT / raw_input
 
-        input_path = PROJECT_ROOT / input_path
-
-    output_path = Path(args.output)
-
-    if not output_path.is_absolute():
-
-        output_path = PROJECT_ROOT / output_path
+    if args.output is None:
+        output_path = defaults["output"]
+    else:
+        output_path = Path(args.output)
+        if not output_path.is_absolute():
+            output_path = PROJECT_ROOT / output_path
 
     if not input_path.exists():
 
         raise FileNotFoundError(
-            "Input file not found: " + str(input_path)
+            f"Input dataset not found: {input_path}. "
+            f"Expected a valid CSV dataset (default for '{args.task}': '{defaults['input']}')."
         )
 
     if args.task == "gridvolt":
