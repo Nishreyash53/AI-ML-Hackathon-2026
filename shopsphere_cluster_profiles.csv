@@ -1,0 +1,6 @@
+cluster,segment_name,customer_count,median_annual_spend,median_purchase_frequency,median_basket_size,median_days_inactive,median_discount_affinity,median_return_rate,median_app_session
+0,Low Engagement Customers,10328,103.52,2.0,58.25,217.0,35.31,5.94,9.04
+1,Regular Active Customers,40200,1233.28,17.0,90.53,19.0,39.47,10.03,89.07
+2,Dormant Customers,500,891.09,15.0,70.86,1691.15,40.585,9.34,76.565
+3,Very High Spending Customers,480,37554.515,15.0,79.215,26.0,34.92,8.975,73.79
+4,High Basket Value Customers,492,872.8,15.0,1148.18,27.0,40.67,8.120000000000001,78.0
