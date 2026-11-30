@@ -28,11 +28,12 @@ import pandas as pd
 # 1. PROJECT PATHS
 # --------------------------------------------------
 
-ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = PROJECT_ROOT / "models"
 
-GRIDVOLT_MODEL = ROOT / "GridVolt_Load_Forecasting_Model.pkl"
-PAYSHIELD_MODEL = ROOT / "PayShield_Transaction_Risk_Model.pkl"
-SHOPSPHERE_MODEL = ROOT / "ShopSphere_Customer_Segmentation_Model.pkl"
+GRIDVOLT_MODEL = MODELS_DIR / "GridVolt_Load_Forecasting_Model.pkl"
+PAYSHIELD_MODEL = MODELS_DIR / "PayShield_Transaction_Risk_Model.pkl"
+SHOPSPHERE_MODEL = MODELS_DIR / "ShopSphere_Customer_Segmentation_Model.pkl"
 
 
 # --------------------------------------------------
@@ -107,6 +108,17 @@ def clean_numeric(data, columns):
     return data
 
 
+def load_model_artifact(model_path, task_name):
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"{task_name} model file not found: {model_path}. "
+            f"Expected trained model artifact inside '{MODELS_DIR}'."
+        )
+
+    return joblib.load(model_path)
+
+
 def save_output(result, output_path):
 
     output_path.parent.mkdir(
@@ -157,7 +169,7 @@ def predict_gridvolt(input_path, output_path):
 
     print("Loading GridVolt model...")
 
-    model = joblib.load(GRIDVOLT_MODEL)
+    model = load_model_artifact(GRIDVOLT_MODEL, "GridVolt")
 
     predictions = model.predict(X)
 
@@ -319,7 +331,7 @@ def predict_payshield(input_path, output_path):
 
     print("Loading PayShield model...")
 
-    package = joblib.load(PAYSHIELD_MODEL)
+    package = load_model_artifact(PAYSHIELD_MODEL, "PayShield")
 
     model, threshold, risk_bands = load_payshield_model(
         package
@@ -420,7 +432,7 @@ def predict_shopsphere(input_path, output_path):
 
     print("Loading ShopSphere model...")
 
-    model = joblib.load(SHOPSPHERE_MODEL)
+    model = load_model_artifact(SHOPSPHERE_MODEL, "ShopSphere")
 
     clusters = model.predict(X)
 
@@ -479,13 +491,13 @@ def main():
 
     if not input_path.is_absolute():
 
-        input_path = ROOT / input_path
+        input_path = PROJECT_ROOT / input_path
 
     output_path = Path(args.output)
 
     if not output_path.is_absolute():
 
-        output_path = ROOT / output_path
+        output_path = PROJECT_ROOT / output_path
 
     if not input_path.exists():
 

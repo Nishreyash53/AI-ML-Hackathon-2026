@@ -32,23 +32,28 @@ An unsupervised learning solution that groups shoppers based on purchasing behav
 - Silhouette Score: 0.5007
 - Davies-Bouldin Index: 0.5321
 
+## Project Architecture
+
+The repository separates experimentation, serialized model artifacts, and production inference code into clear layers:
+
+- **`models/`**: Stores the finalized, serialized `.pkl` model artifacts produced during training (`GridVolt_Load_Forecasting_Model.pkl`, `PayShield_Transaction_Risk_Model.pkl`, and `ShopSphere_Customer_Segmentation_Model.pkl`).
+- **`src/`**: Contains modular inference code (`src/predict.py`) that resolves paths relative to the project root, validates input schemas and feature ranges, loads models from `models/`, and exports formatted predictions.
+- **`ML_hackathon.ipynb`**: The main experimentation and training notebook containing exploratory data analysis, preprocessing pipelines, model training, hyperparameter tuning, evaluation metrics, and artifact export workflows.
+
 ## Repository Structure
 
 ```text
 AI-ML-Hackathon-2026/
 │
-├── ML_hackathon.ipynb
-├── ML_Hackathon_Problem_Statement.docx
-├── README.md
-├── requirements.txt
-├── .gitignore
+├── models/
+│   ├── GridVolt_Load_Forecasting_Model.pkl
+│   ├── PayShield_Transaction_Risk_Model.pkl
+│   └── ShopSphere_Customer_Segmentation_Model.pkl
 │
 ├── src/
 │   └── predict.py
 │
-├── GridVolt_Load_Forecasting_Model.pkl
-├── PayShield_Transaction_Risk_Model.pkl
-├── ShopSphere_Customer_Segmentation_Model.pkl
+├── ML_hackathon.ipynb
 │
 ├── gridvolt_substation_load.csv
 ├── payshield_transaction_risk.csv
@@ -56,7 +61,12 @@ AI-ML-Hackathon-2026/
 │
 ├── payshield_v2_predictions.csv
 ├── shopsphere_cluster_profiles.csv
-└── shopsphere_clustered_customers.csv
+├── shopsphere_clustered_customers.csv
+│
+├── ML_Hackathon_Problem_Statement.docx
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
 ## Technologies Used
@@ -110,7 +120,7 @@ Run the notebook cells in order. Update file paths if you move the datasets.
 
 ## Running Prediction Scripts
 
-Run the following commands from the repository root.
+Run the following commands from the repository root (or any directory, as `src/predict.py` resolves paths relative to the project root and loads models from `models/`):
 
 ### GridVolt
 
@@ -136,13 +146,13 @@ These commands are intended for testing the saved models. Using the original tra
 
 ## Model Artifacts
 
-The trained models are saved as `.pkl` files and loaded using Joblib.
+The trained models are stored in the `models/` directory as `.pkl` files and loaded using Joblib.
 
 Model files:
 
-- `GridVolt_Load_Forecasting_Model.pkl`
-- `PayShield_Transaction_Risk_Model.pkl`
-- `ShopSphere_Customer_Segmentation_Model.pkl`
+- `models/GridVolt_Load_Forecasting_Model.pkl`
+- `models/PayShield_Transaction_Risk_Model.pkl`
+- `models/ShopSphere_Customer_Segmentation_Model.pkl`
 
 Use compatible Python and Scikit-learn versions when loading saved model artifacts.
 
